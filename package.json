@@ -18,7 +18,8 @@
     "dsh": ">=0.2.2-rc.5 <0.3.0"
   },
   "scripts": {
-    "test": "node selftest.mjs"
+    "test": "node selftest.mjs",
+    "check:pack": "node scripts/check-pack.mjs"
   },
   "exports": {
     ".": "./index.js",

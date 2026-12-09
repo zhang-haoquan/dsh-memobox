@@ -163,6 +163,7 @@ agent 通过一个 `memobox` 工具读写：
 ```bash
 node --check index.js && node --check client.js   # 语法（CSS 是一段模板字符串）
 npm test                                          # 等价 node selftest.mjs
+npm run check:pack                                # 校验发布文件清单
 ```
 
 `selftest.mjs` 用假 ctx 在临时目录里驱动真实 Host 模块，覆盖双通道掩码与解锁、

@@ -29,6 +29,7 @@
 | `index.js`（Host） | 重载 bundle：`plugin_manager` 把 `dsh-memobox` 关一次再开一次；或重启 DSH。然后**必须重跑 `node selftest.mjs`** |
 | `client.js` / `locale/` | 刷新 GUI 页面即可（不用重载插件） |
 | `package.json` 的 `dsh.client.inject` | 只影响激活排序，需重启宿主才吃到新清单 |
+| `package.json` 的 `files` / 包内容 | 跑 `npm run check:pack`；进不进包只由 `files` 决定，见 §8 |
 
 版本号规则：功能 `4.x.0`、修复 `4.x.y`，与 `docs/` 里的变更日志对齐；改完顺手 `npm pack --pack-destination dist ./`（并删掉旧 tgz，dist 只留最新一个）。
 
@@ -66,3 +67,14 @@
 - 日常改动用 **`qwen3.8-flash`**。`deepseek-v4.1-flash-1017` 的单步输出预算是 384K，容易在一个 turn 里跑上百步、越走越慢（实测：1 个 turn = 99 步 / 118 次工具调用 / 36 个后台任务，用户体感"10 分钟还在思考"）。
 - 提示词里写清**只要方案还是直接动手**，以及**不要自建截图环境**（如果要的话另说）。搭 harness 很贵，一次 turn 就能吃掉几十步。
 - 一次 turn 只做一件事：方案 → 确认 → 实现 → 验证，分轮走比一口气跑完快。
+
+## 8. 发布与包内容
+
+- **进不进包只由 `package.json` 的 `files` 白名单决定**：`.gitignore` 对 `npm pack` 无效，也没有 `.npmignore`。`dev/`、`docs/`、`dist/`、`scripts/` 全靠「没列进 `files`」排除。新增运行时文件（JS 模块、locale、图标）必须同步加进 `files`，否则包会静默缺文件、别人装上就坏——这是比「dev 泄漏」更现实的风险。
+- **固定校验**：`npm run check:pack`（= `node scripts/check-pack.mjs`）调 `npm pack --dry-run --json` 读真实打包清单，断言恰好的 11 个文件、不含 `dev/` `docs/` `dist/` `scripts/` 或任何 `.tgz` / `.env` / `.pem`。期望清单写死在脚本的 `EXPECTED` 里，**加/删发布文件时 `files` 与 `EXPECTED` 两处一起改**，否则 CI 会红。
+- **CI**：`.github/workflows/test.yml` 在 push / PR 时跑 `node selftest.mjs` + `npm run check:pack`，任一失败即红。
+- **Release 一律中文在前、英文在后**，标题与正文都这样：
+  - 标题：`<版本> · <中文一句话> / <English one-liner>`，例 `4.2.4 · 首个公开版本 / First public release`
+  - 正文：`## 中文` 段（版本说明 + 变更列表 + 安装方式）→ `## English` 段（同内容英文）
+  - 命令：`gh release create v<版本> "dist/dsh-memobox-<版本>.tgz" --title "<标题>" --notes "<正文>"`
+- GitHub 的两个硬限制：仓库描述是单行文本（中英用 ` | ` 分隔，换行会被吃掉）；Topics 只能是 ASCII slug，写不了中文。

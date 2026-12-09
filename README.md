@@ -192,6 +192,7 @@ copying the folder.
 ```bash
 node --check index.js && node --check client.js   # syntax (CSS is a template literal)
 npm test                                          # = node selftest.mjs
+npm run check:pack                                # assert the published file list
 ```
 
 `selftest.mjs` drives the real Host module through a fake Cordis context in a
