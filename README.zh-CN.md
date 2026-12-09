@@ -2,6 +2,8 @@
 
 [English](README.md) | 中文
 
+[![test](https://github.com/zhang-haoquan/dsh-memobox/actions/workflows/test.yml/badge.svg)](https://github.com/zhang-haoquan/dsh-memobox/actions/workflows/test.yml)
+
 **DeepSeek Harness（DSH）的个人收藏与备忘插件。** 把「发到微信文件传输助手」那个习惯搬进 DSH，
 顺手记的文字、链接、截图留成本地文件，用标签整理，并可以按你划定的范围交给 AI 分析。
 

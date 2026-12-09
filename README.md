@@ -2,6 +2,8 @@
 
 English | [中文](README.zh-CN.md)
 
+[![test](https://github.com/zhang-haoquan/dsh-memobox/actions/workflows/test.yml/badge.svg)](https://github.com/zhang-haoquan/dsh-memobox/actions/workflows/test.yml)
+
 **A personal memo box for [DeepSeek Harness](#requirements) (DSH).** The habit of
 sending links, screenshots and half-formed thoughts to your own chat window —
 except that here they land in a local store, get organized with tags, and can be
