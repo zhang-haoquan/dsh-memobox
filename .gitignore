@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Packaging artifacts (`npm pack` builds them on demand; dist/ only keeps the latest)
+dist/*.tgz
+
+# Local-only dev scratch: personal migration scripts, notes, one-off probes.
+# Nothing in dev/local/ is published.
+dev/local/
+
+# Dev harness output: the React bundle is generated from a DSH checkout
+# (dev/build-react.mjs), baseline/ holds the previous UI snapshot, shots/ the
+# screenshots; none of it belongs in the repo.
+dev/harness/react-bundle.js
+dev/harness/baseline/
+dev/**/*.png
+
+# Secrets and machine-local configuration
+.env
+.env.*
+*.pem
+*.key
+*.p12
+.credentials*
+settings.yaml
+*.local.json
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

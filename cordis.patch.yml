@@ -1,0 +1,4 @@
+- insert:
+    - id: memobox
+      name: 'dsh-memobox'
+      config: {}

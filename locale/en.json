@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "MemoBox — notes & bookmarks",
+    "description": "A personal memobox, like the WeChat file transfer assistant. The MemoBox entry in the left bar opens a first-class view to browse, search, expand and manage entries, and to launch AI analysis (weekly digest, connections, gem card, tag cleanup, custom instructions) — results stream in a native conversation tab docked to the right bar, and findings flow back onto entries via the annotate action. Capture and AI analysis are two tabs of one card (the capture side is the default, so analysis no longer holds permanent space). Quick capture: /note <a thought or link> in any composer (paste or attach images with it), or /notes for the latest. Data is stored as plain files — notes.json, meta.json plus image/file folders — under ~/.dsh/notes by default; the row's config dataDir changes the location. Removing the plugin never deletes your data. The view lives behind the left-bar MemoBox entry only; there is no Settings section."
+  }
+}
