@@ -55,7 +55,7 @@
 - `compact(e, includePrivate)` / `allowPrivate` / `inlineTags: false` —— 私密条目的正文与**标签**都不外泄给 agent 通道（D-11/D-22）；任何筛选条件生效时不得放出掩码行
 - `mbx-deck` 的高度规则必须写成 `min-height: …; flex: 0 0 auto`：`.mbx` 是滚动 flex 列，**只给数值 min-height 会覆盖 flex 项目自带的 `min-height:auto` 地板**，卡片会被压缩、内容溢出盖住下面的筛选行（v4.2.4 就这么引入过真 bug，靠 harness 的「点取消」抓出来）
 
-**架构地雷（务必别碰）**：`Compose(...)`、`AiBand(...)`、`Item(...)`、`ItemDetail(...)`、`ScopeBar(...)` 是被当**普通函数**调用的，所以它们内部的 `useState/useEffect/useRef/useMemo` 全部挂在 `View` 的 hook 列表上。因此**任何一个含 hooks 的面板绝不能改成条件渲染**（`tab === 'x' ? Compose(...) : null` 这种写法会立刻造成 hook 顺序错乱 → 整块白屏，就是 v2.3 那次事故的同一个坑）。隐藏一律用 `hidden` 属性保持挂载。
+**组件调用规矩（D-26 已修，别再退回去）**：`Compose`、`AiBand`、`ScopeBar`、`Item`、`ItemDetail`、`View`、`Lightbox`、`Boundary` 一律用 `h(Comp, props)` 调用（`Item` 的 `key` 写在 props 里）。历史上它们是被当普通函数调用的，hooks 全挂在父组件上——把面板改成条件渲染就会 hook 顺序错乱、整块白屏（v2.3 事故的形态）。现在 hooks 各归各位，条件渲染是安全的；`hidden` 保持挂载是产品选择（草稿不丢），不再是正确性约束。**新增含 hooks 的组件时，禁止 `Foo({...})` 这种写法。**
 
 ## 6. 文档回写（D-6）
 

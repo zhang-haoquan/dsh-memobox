@@ -1007,7 +1007,7 @@ window.__ModuleLoader__.load({
              expand collapse to one thin loading line and then jump back open —
              the flicker (the second expand has the cache, so it never showed). */
           const rowVisible = !open || !full
-          return h('div', { className: 'mbx-item ' + kindClass + (open ? ' open' : ''), key: e.id },
+          return h('div', { className: 'mbx-item ' + kindClass + (open ? ' open' : '') },
             h('div', { className: 'mbx-rail' },
               h('span', { className: 'mbx-ctime', title: e.at }, fmtTime(e.at)),
               h('span', { className: 'mbx-node' })),
@@ -1030,7 +1030,7 @@ window.__ModuleLoader__.load({
                   tag: t, color: tagView.colorOf(t), state: tagView.stateOf(t), title: T.tagHint, onClick: onTag,
                 })),
                 e.annotationCount ? h('span', { className: 'mbx-annb', title: T.ann + ' × ' + e.annotationCount }, '✎ ' + e.annotationCount) : null) : null,
-              open ? (full ? ItemDetail({
+              open ? (full ? h(ItemDetail, {
                 full, onTag, tagView, onAsk, askBusy, ask, setAsk, askNote, askPending,
                 onAskConfirm, onAskCancel, onImage,
                 editing, edit, setEdit, onEdit, onCancelEdit, onSaveEdit, onTogglePriv,
@@ -1353,13 +1353,13 @@ window.__ModuleLoader__.load({
               h('div', {
                 className: 'mbx-pane', role: 'tabpanel', hidden: tab !== 'capture',
                 id: PANE_IDS[0], 'aria-labelledby': TAB_IDS[0],
-              }, Compose({ onAdded: () => loadPage('first'), onError: m => setErr(m), tagCloud: cloud, focusToken })),
+              }, h(Compose, { onAdded: () => loadPage('first'), onError: m => setErr(m), tagCloud: cloud, focusToken })),
               h('div', {
                 className: 'mbx-pane mbx-panebody', role: 'tabpanel', hidden: tab !== 'ai',
                 id: PANE_IDS[1], 'aria-labelledby': TAB_IDS[1],
               },
-                AiBand({ selected, request, onNote: m => setTaskNote(m), onError: m => setErr(m) }),
-                scope ? ScopeBar({
+                h(AiBand, { selected, request, onNote: m => setTaskNote(m), onError: m => setErr(m) }),
+                scope ? h(ScopeBar, {
                   scope: { ...scope, selectedCount: selected.length, filterCount: entries.length },
                   mode: scopeMode, setMode: setScopeMode,
                   includePriv, setIncludePriv,
@@ -1392,7 +1392,8 @@ window.__ModuleLoader__.load({
                 h('div', { className: 'small' }, T.emptyGo))
                 : groups.map(g => h('div', { key: g.k },
                   h('div', { className: 'mbx-day' }, g.label, h('i', null, g.rows.length + ' ' + (zh ? '条' : 'notes')), h('span', { className: 'ln' })),
-                  g.rows.map(e => Item({
+                  g.rows.map(e => h(Item, {
+                    key: e.id,
                     entry: e, open: openId === e.id, full: fulls[e.id], loadingFull: !!loadingFull[e.id],
                     selectedSel: selected.includes(e.id), armed: armedId === e.id,
                     onToggle: () => toggle(e.id),
@@ -1469,7 +1470,14 @@ window.__ModuleLoader__.load({
             return this.props.children
           }
         }
-        function SafeView () { return h(Boundary, null, View()) }
+        /* Real component calls (D-26): `Compose`/`AiBand`/`ScopeBar`/`Item`/
+           `ItemDetail`/`View` used to be invoked as plain functions, so every
+           hook inside them actually belonged to the caller — turning a pane
+           into conditional rendering would have broken hook order and blanked
+           the slot (the v2.3 crash). Now each owns its own hook list. Panes are
+           still kept mounted with `hidden`, but that is a product choice
+           (draft survival), no longer a correctness constraint. */
+        function SafeView () { return h(Boundary, null, h(View, {})) }
         ctx.effect(() => ctx.slots.inject('main', () =>
           ctx.slots.register({ name: 'main', key: CHAT_KIND }, SafeView)), 'memobox: main panel')
         ctx.effect(() => ctx.slots.inject('sidebar.panellist', () =>

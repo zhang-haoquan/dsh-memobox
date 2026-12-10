@@ -1,6 +1,6 @@
 {
   "name": "dsh-memobox",
-  "version": "4.2.4",
+  "version": "4.2.5",
   "type": "module",
   "description": "MemoBox for DeepSeek Harness: capture notes, links and screenshots; tags as structure; private entries are masked server-side and never reach the AI. 收藏与备忘插件。",
   "license": "MIT",
