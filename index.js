@@ -408,11 +408,13 @@ export async function apply (ctx, config = {}) {
         fsp.rm(path.join(store.dir, a.rel), { force: true }).catch(() => {})
       }
     }
-    for (const item of Array.isArray(patch.images) ? patch.images : []) {
+    const upImgs = Array.isArray(patch.images) ? patch.images : []
+    const upFiles = Array.isArray(patch.files) ? patch.files : []
+    for (const item of [...upImgs.map(i => ({ ...i, _kind: 'image' })), ...upFiles.map(i => ({ ...i, _kind: 'file' }))]) {
       const bytes = await toBuffer(item)
-      if (!bytes.length) { skipped.push({ name: item.name || 'image', reason: 'empty' }); continue }
-      if (bytes.length > MAX_ATTACHMENT_BYTES) { skipped.push({ name: item.name || 'image', reason: 'too large (max 20MB)' }); continue }
-      await saveAttachment(e, { kind: 'image', bytes, name: item.name, mediaType: item.mediaType })
+      if (!bytes.length) { skipped.push({ name: item.name || 'attachment', reason: 'empty' }); continue }
+      if (bytes.length > MAX_ATTACHMENT_BYTES) { skipped.push({ name: item.name || 'attachment', reason: 'too large (max 20MB)' }); continue }
+      await saveAttachment(e, { kind: item._kind, bytes, name: item.name, mediaType: item.mediaType })
     }
     for (const p of Array.isArray(patch.paths) ? patch.paths : []) {
       const abs = path.resolve(String(p))
@@ -465,8 +467,10 @@ export async function apply (ctx, config = {}) {
       if (e.attachments.some(a => a.kind === 'image')) withImages++
       if (!e.tags.length) untagged++
       for (const t of e.tags) {
-        const cur = agg.get(t) || { tag: t, count: 0, lastAt: '' }
+        const cur = agg.get(t) || { tag: t, count: 0, firstAt: '', lastAt: '' }
         cur.count++
+        const cAt = e.createdAt || ''
+        if (cAt && (!cur.firstAt || cAt < cur.firstAt)) cur.firstAt = cAt
         const at = e.updatedAt || e.createdAt
         if (at > cur.lastAt) cur.lastAt = at
         agg.set(t, cur)
@@ -483,7 +487,7 @@ export async function apply (ctx, config = {}) {
     const tagCloud = [...agg.values()]
       .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'zh'))
       .slice(0, 200)
-      .map(t => ({ tag: t.tag, count: t.count, lastAt: t.lastAt, color: colors[t.tag] || null }))
+      .map(t => ({ tag: t.tag, count: t.count, firstAt: t.firstAt, lastAt: t.lastAt, color: colors[t.tag] || null }))
     const sorted = store.sorted()
     return {
       dir: store.dir,

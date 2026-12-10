@@ -24,12 +24,13 @@ const now = Date.now()
 const iso = (ms) => new Date(ms).toISOString()
 const at = (mins) => iso(now - mins * 60000)
 const CLOUD = [
-  { tag: '灵感', count: 4, color: '#5cec34' },
-  { tag: 'AI', count: 3, color: '#3cc7ec' },
-  { tag: '待调研', count: 2, color: '#8b45e0' },
-  { tag: '示例城', count: 2, color: '#ec8c3c' },
-  { tag: '饭店', count: 1, color: '#e0459b' },
-  { tag: '产品', count: 1, color: '#c9d43c' },
+  { tag: '灵感', count: 4, firstAt: at(2900), lastAt: at(4), color: '#5cec34' },
+  { tag: 'AI', count: 3, firstAt: at(2900), lastAt: at(26), color: '#3cc7ec' },
+  { tag: '待调研', count: 2, firstAt: at(1500), lastAt: at(26), color: '#8b45e0' },
+  { tag: '示例城', count: 2, firstAt: at(140), lastAt: at(140), color: '#ec8c3c' },
+  { tag: '饭店', count: 1, firstAt: at(140), lastAt: at(140), color: '#e0459b' },
+  { tag: '生活', count: 1, firstAt: at(200), lastAt: at(200), color: '#ec586c' },
+  { tag: '产品', count: 1, firstAt: at(4), lastAt: at(4), color: '#c9d43c' },
 ]
 const ENTRIES = [
   { id: 'mfx1', at: at(4), text: '收藏不该只是囤积，而应该是「随手放进去、过两周自己长出关联」。', url: undefined, tags: ['灵感', '产品'], attachments: [], annotationCount: 1 },

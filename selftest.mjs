@@ -82,6 +82,8 @@ const uiUpd = await rpc('update', { id: a.id, private: false })
 check('UI can unset private', uiUpd.private === undefined && uiUpd.text === 'secret-token abc')
 const uiStats = await rpc('stats', {})
 check('UI stats include private in totals', uiStats.privateCount === 0 && uiStats.total === 2, JSON.stringify(uiStats).slice(0, 120))
+const uiFileUp = await rpc('update', { id: a.id, files: [{ data: Buffer.from('hello').toString('base64'), name: 'demo.txt', mediaType: 'text/plain' }] })
+check('UI update can attach non-image files', Array.isArray(uiFileUp.attachments) && uiFileUp.attachments.some(x => x.kind === 'file' && x.name === 'demo.txt'), JSON.stringify(uiFileUp.attachments))
 
 // 5. store fence: the guard denies tool calls that name the data dir
 check('guard registered', guards.length === 1, 'guards=' + guards.length)
@@ -159,6 +161,7 @@ const stUI = await rpc('stats', {})
 const cloud = stUI.tagCloud || []
 const luoyang = cloud.find(c => c.tag === '示例城')
 check('tagCloud counts tags', !!luoyang && luoyang.count === 1, JSON.stringify(luoyang))
+check('tagCloud carries firstAt', !!luoyang && typeof luoyang.firstAt === 'string' && luoyang.firstAt.length >= 10, luoyang && luoyang.firstAt)
 check('tagCloud carries a colour', !!luoyang && /^#[0-9a-f]{6}$/.test(luoyang.color), luoyang && luoyang.color)
 const lum = (hex) => Math.max(...[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)))
 check('colour is never dark (dopamine floor)', cloud.every(c => !c.color || lum(c.color) >= 140), cloud.map(c => c.color).join(' '))

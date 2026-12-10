@@ -131,11 +131,13 @@ const broad = await page.evaluate(() => {
     paneVisible: vis(pane),
     tabSel: document.querySelectorAll('.mbx-tab')[1].getAttribute('aria-selected'),
     barInViewport: !!bar && bar.getBoundingClientRect().top >= 0 && bar.getBoundingClientRect().bottom <= window.innerHeight,
+    hasIncludePrivToggle: !!bar && !!bar.querySelector('.mbx-seal'),
   }
 })
 check('template action keeps the scope confirmation', broad.scope === true && broad.paneVisible === true, JSON.stringify(broad))
 check('scope bar lives inside the analysis pane', broad.inPane === true)
 check('scope bar is on screen when it opens', broad.barInViewport === true)
+check('scope bar has NO include-private opt-in (D-28)', broad.hasIncludePrivToggle === false)
 await shot('after-scope')
 await page.click('.mbx-scope .mbx-btn:has-text("取消")')
 await page.waitForTimeout(200)
@@ -177,7 +179,9 @@ check('single-entry ask carries the question', single.asked === true)
 check('result line appears where you asked', /已发送|Queued/.test(single.note), single.note)
 await shot('after-ask-single')
 
-/* D-25/private: consent stays, but in place. */
+/* D-28: private entries have NO AI channel at all — opening a private entry
+   must NOT render an ask input, shows the locked notice instead, and sends
+   nothing until the owner explicitly unlocks it to public. */
 const tabBeforePriv = await page.evaluate(() => [...document.querySelectorAll('.mbx-tab')].map(t => t.getAttribute('aria-selected')))
 await page.evaluate(() => {
   const rows = [...document.querySelectorAll('.mbx-item')]
@@ -185,34 +189,23 @@ await page.evaluate(() => {
   row.querySelector('.mbx-cardbody').click()
   return !!row
 })
-await page.waitForSelector('.mbx-item.open .mbx-ask input', { timeout: 8000 })
-await page.fill('.mbx-item.open .mbx-ask input', '这条要复查什么？')
-await page.keyboard.press('Enter')
-await page.waitForTimeout(600)
-const privAsk = await page.evaluate(() => {
+await page.waitForSelector('.mbx-item.open .mbx-priv-lock', { timeout: 8000 })
+const privClosed = await page.evaluate(() => {
   const item = document.querySelector('.mbx-item.open')
   return {
-    strip: !!item.querySelector('.mbx-askwarn'),
-    warn: (item.querySelector('.mbx-askwarn') || {}).textContent || '',
+    hasAskInput: !!item.querySelector('.mbx-ask input'),
+    lockNotice: (item.querySelector('.mbx-priv-lock') || {}).textContent || '',
     scope: !!document.querySelector('.mbx-scope'),
     tabSel: [...document.querySelectorAll('.mbx-tab')].map(t => t.getAttribute('aria-selected')),
     sent: (window.__MBX_SENT || []).length,
   }
 })
-check('private ask pauses for consent, in place', privAsk.strip === true && privAsk.scope === false, JSON.stringify(privAsk.warn))
-check('private ask leaves the tab alone', JSON.stringify(privAsk.tabSel) === JSON.stringify(tabBeforePriv),
-  'before=' + JSON.stringify(tabBeforePriv) + ' after=' + JSON.stringify(privAsk.tabSel))
-check('private ask sends nothing yet', privAsk.sent === 1, 'sent=' + privAsk.sent)
+check('private entry hides the ask-AI input (D-28)', privClosed.hasAskInput === false && privClosed.scope === false)
+check('private entry shows the locked-from-AI notice', /私密|Private/i.test(privClosed.lockNotice), privClosed.lockNotice)
+check('private entry leaves the tab alone', JSON.stringify(privClosed.tabSel) === JSON.stringify(tabBeforePriv),
+  'before=' + JSON.stringify(tabBeforePriv) + ' after=' + JSON.stringify(privClosed.tabSel))
+check('private entry sends nothing to AI', privClosed.sent === 1, 'sent=' + privClosed.sent)
 await shot('after-ask-private')
-await page.click('.mbx-item.open .mbx-askwarn .mbx-btn.primary')
-await page.waitForTimeout(800)
-const privSent = await page.evaluate(() => ({
-  sent: (window.__MBX_SENT || []).length,
-  last: (window.__MBX_SENT || []).slice(-1).join('\n'),
-  stripGone: !document.querySelector('.mbx-item.open .mbx-askwarn'),
-}))
-check('consenting sends the private entry', privSent.sent === 2 && privSent.last.includes('private: included by owner'),
-  'sent=' + privSent.sent)
 
 /* keyboard: arrows walk the strip */
 await page.click('.mbx-tab >> nth=1')

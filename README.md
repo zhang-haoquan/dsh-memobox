@@ -21,14 +21,16 @@ use. Everything is stored as plain files on your machine.
 - **A real view, not a settings page.** The MemoBox entry in the left sidebar
   browses, searches, filters, multi-selects, expands, edits (text / link / tags /
   attachments), deletes, and starts AI analysis.
-- **Tags are the structure.** Inline `#tag` pills while typing, a suggestion
-  popover (prefix → near-miss → contains) with counts, one stable color per tag
-  persisted across sessions, and alias folding so near-duplicate spellings do not
-  multiply. Clicking a tag chip filters the list (include → exclude → off).
+- **Tags are the structure.** Inline `#tag` pills while typing, keyboard-navigable
+  suggestions (`↑↓` / `Tab` / `Enter`), one stable color per tag persisted across
+  sessions, and alias folding. A dedicated left tag sidebar (newest created first,
+  auto-collapsing into a drawer on narrow panels) filters on left-click and excludes
+  via hover button or right-click/Alt-click.
 - **AI analysis with an explicit range.** Weekly review, find connections, idea
   card, tag cleanup, or your own instruction — every batch action first asks
-  which entries to send. Results stream into a conversation tab in the right
-  sidebar; conclusions can be annotated back onto entries.
+  which public entries to send; private entries are always excluded. Results
+  stream into a conversation tab in the right sidebar; conclusions can be
+  annotated back onto entries.
 - **Privacy is enforced in code, not in the prompt.** Private entries are masked
   by the Host half before the agent ever sees them (see [Privacy](#privacy-model)).
 - **Plain files, zero lock-in.** `notes.json` plus an `images/` and `files/`
@@ -66,12 +68,12 @@ uses the same Plugin Manager operation.
 
 ### Option B — from a packaged tarball
 
-Download `dsh-memobox-4.2.4.tgz` from
+Download `dsh-memobox-4.3.0.tgz` from
 [Releases](https://github.com/zhang-haoquan/dsh-memobox/releases) and point
 **Add plugin** at it. Or build it yourself:
 
 ```bash
-npm pack                 # → dsh-memobox-4.2.4.tgz
+npm pack                 # → dsh-memobox-4.3.0.tgz
 ```
 
 Installation needs no build step: the package ships `index.js`, `client.js`, the
@@ -123,6 +125,10 @@ The capture card and the AI-analysis card are two tabs of one card, so a draft
 survives switching to analysis and back. The lock pill next to **Private**
 latches on (and persists): capturing a run of private entries does not require
 toggling it every time.
+Inside an expanded card, the body and the AI margin notes are **readable,
+selectable text**: dragging or double-clicking never folds the card, so you can
+copy a line and it stays put. Fold a card by clicking its info strip (the
+id/time row) or pressing `Esc`.
 
 ### Agent tool
 
@@ -157,10 +163,11 @@ Private entries are filtered by **server-side code**, not by a prompt convention
 - A **path fence** — a monotonic `ctx.tools.guard()` — denies any tool call whose
   arguments name the store directory, so the agent cannot simply `cat
   notes.json`. It can be disabled per row with `fence: false`.
-- Batch analysis always asks for a range first (selected / current filter / last
-  7 days, with an optional "include private" checkbox); only the entries you
-  approve are inlined into the prompt. Asking about a single public entry skips
-  the confirmation; a private one gets an in-place warning first.
+- **Private entries are never sent to AI (no opt-in bypass).** Batch analysis
+  always asks for a range first (selected / current filter / last 7 days) and
+  unconditionally excludes private entries; expanded private cards hide the
+  "Ask AI" input completely. To analyze a private entry, explicitly unlock it
+  to public in the UI first.
 
 **Honest boundaries** (documented, not hidden):
 
