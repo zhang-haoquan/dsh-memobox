@@ -46,7 +46,9 @@ function browserCandidate () {
     let names = []
     try { names = readdirSync(dir) } catch { continue }
     const hit = names.filter(x => /^chromium-\d+$/.test(x)).sort().reverse()
-      .map(x => path.join(dir, x, 'chrome-win', 'chrome.exe'))
+      // Playwright ships chrome-win64 on 64-bit Windows; older builds used
+      // chrome-win, so try both before falling back to a system browser.
+      .flatMap(x => ['chrome-win64', 'chrome-win', 'chrome-win32'].map(sub => path.join(dir, x, sub, 'chrome.exe')))
       .find(p => { try { readdirSync(path.dirname(p)); return true } catch { return false } })
     if (hit) return hit
   }
