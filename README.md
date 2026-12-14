@@ -40,7 +40,7 @@ use. Everything is stored as plain files on your machine.
 
 | | |
 |---|---|
-| DSH | `>=0.2.2-rc.5 <0.4.0`, with the **Plugins** page (Desktop app or `dsh web`) |
+| DSH | `>=0.2.2-rc.5 <=0.3.0-rc.1`, with the **Plugins** page (Desktop app or `dsh web`) |
 | pnpm | on `PATH` — DSH uses it to install the plugin |
 | Node.js | ≥ 20, only for running the regression test and dev scripts |
 
