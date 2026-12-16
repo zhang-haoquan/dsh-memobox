@@ -226,8 +226,9 @@ window.__ModuleLoader__.load({
   color: var(--dsw-alias-label-tertiary); cursor: pointer; opacity: 0; pointer-events: none;
   transition: opacity 110ms ease, color 110ms ease, background-color 110ms ease; }
 .mbx-sexcl:hover { color: var(--dsw-alias-label-primary); background: color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent); }
-.mbx-srow:hover .mbx-scnt, .mbx-srow:focus-within .mbx-scnt { opacity: 0; }
-.mbx-srow:hover .mbx-sexcl, .mbx-srow:focus-within .mbx-sexcl { opacity: 1; pointer-events: auto; }
+.mbx-srow.off .mbx-sexcl { color: var(--dsw-alias-label-secondary); }
+.mbx-srow:hover .mbx-scnt, .mbx-srow.off .mbx-scnt, .mbx-srow:has(:focus-visible) .mbx-scnt { opacity: 0; }
+.mbx-srow:hover .mbx-sexcl, .mbx-srow.off .mbx-sexcl, .mbx-srow:has(:focus-visible) .mbx-sexcl { opacity: 1; pointer-events: auto; }
 .mbx-sempty { padding: 12px 8px; font-size: 12px; color: var(--dsw-alias-label-tertiary); }
 .mbx-sidebtn { position: relative; }
 .mbx-sidebtn .bdot { position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%;
